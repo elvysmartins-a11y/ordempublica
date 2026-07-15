@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório Interativo: Segurança e Ordem Pública</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Urban Calm -->
+    <!-- Application Structure Plan: The application uses a single-page, vertical scrolling structure with a sticky navigation bar for easy access to different thematic sections. This was chosen over a multi-page or tabbed layout to create a continuous narrative flow, guiding the user from a general overview to specific data points and then to broader challenges. The core of the app is the 'Impacto Desigual' section, which uses interactive buttons to filter content. This allows users to focus on one vulnerable group at a time, preventing information overload and making complex data more digestible. The user flow is: 1. Header/Intro for context. 2. Interactive data exploration of specific groups. 3. Broader analysis of management challenges. 4. References. This structure best serves the goal of translating a dense report into an intuitive and explorable experience. -->
+    <!-- Visualization & Content Choices: 
+    - Report Info: Homicide rates for Black vs. non-Black population. Goal: Compare. Viz: Bar Chart. Interaction: View comparison on load. Justification: Bar charts are ideal for direct comparison between distinct groups. Library: Chart.js.
+    - Report Info: Growth in feminicides and domestic violence. Goal: Show Change. Viz: Line Chart. Interaction: User selects 'Mulheres' to view trend. Justification: Line charts effectively visualize data trends over time. Library: Chart.js.
+    - Report Info: Percentage increase in violence against LGBTQIAPN+. Goal: Compare. Viz: Grouped Bar Chart. Interaction: User selects 'LGBTQIAPN+' to see a breakdown. Justification: Grouped bars allow for clear comparison of multiple categories' growth. Library: Chart.js.
+    - Report Info: Proportion of youth deaths by homicide. Goal: Inform/Proportion. Viz: Donut Chart. Interaction: User selects 'Jovens'. Justification: A donut chart provides an immediate, impactful visualization of a key percentage. Library: Chart.js.
+    - Report Info: Management challenges. Goal: Organize. Viz: Styled HTML/CSS cards with icons. Interaction: Static display. Justification: This content is qualitative. Cards with icons organize the information thematically and are more engaging than a simple list, avoiding SVG/Mermaid. Method: HTML/Tailwind.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F7F4;
+            color: #2c3e50;
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #D97706; /* Amber-600 */
+            transform: translateY(-2px);
+        }
+        .filter-btn {
+            transition: all 0.3s ease;
+        }
+        .filter-btn.active {
+            background-color: #2c3e50;
+            color: #ffffff;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white shadow-sm p-4 md:p-6">
+        <div class="max-w-5xl mx-auto border-2 border-gray-200 rounded-lg p-4 text-center">
+            <h3 class="text-sm font-medium text-gray-600">Universidade do Estado de Santa Catarina – UDESC</h3>
+            <h3 class="text-sm font-medium text-gray-600">Centro de Ciências da Administração e Socioeconômicas – ESAG</h3>
+            <h4 class="text-xs text-gray-500">Disciplina: Gestão de Cidades – 7º Termo | Professora: Schirlei Stock Ramos</h4>
+            <div class="my-4 border-t border-gray-200"></div>
+            <h1 class="text-2xl md:text-3xl font-extrabold text-[#2c3e50] tracking-tight">Seminário: Eixo de Segurança e Ordem Pública</h1>
+            <h2 class="text-lg md:text-xl font-semibold text-amber-700 mt-1">Relatório Técnico-Gerencial Interativo</h2>
+            <div class="mt-4 text-xs text-gray-500">
+                <span>Acadêmicos: Elvys Martins & Gustavo Schmitt Petry</span> | <span>Data: 02/10/2025</span>
+            </div>
+        </div>
+    </header>
+
+    <nav class="sticky top-0 bg-white/80 backdrop-blur-md z-10 shadow-md">
+        <div class="max-w-5xl mx-auto px-4">
+            <div class="flex flex-wrap justify-center items-center h-16 space-x-4 md:space-x-6 lg:space-x-8">
+                <a href="#visao-geral" class="nav-link font-bold text-gray-700">Visão Geral</a>
+                <a href="#fatores-estruturais" class="nav-link font-bold text-gray-700">Fatores Estruturais</a>
+                <a href="#impacto" class="nav-link font-bold text-gray-700">Impacto Desigual</a>
+                <a href="#desafios" class="nav-link font-bold text-gray-700">Desafios</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto p-4 md:p-8">
+
+        <section id="visao-geral" class="mb-16 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-4 text-[#2c3e50]">Um Desafio Complexo e Persistente</h2>
+            <p class="text-center text-gray-600 max-w-3xl mx-auto leading-relaxed">
+                A segurança e a ordem pública nas cidades brasileiras representam um dos desafios mais complexos do país. A violência urbana não é apenas uma questão de criminalidade, mas um problema profundo, enraizado em dinâmicas históricas, sociais e econômicas. O crescimento desordenado e a desigualdade acentuada criam um ambiente propício para a insegurança que afeta o cotidiano de todos, especialmente em áreas periféricas. Este relatório interativo explora os principais problemas, os desafios da gestão municipal e as alternativas para a transformação.
+            </p>
+        </section>
+
+        <section id="fatores-estruturais" class="mb-16 scroll-mt-20">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-[#2c3e50]">A Violência como Reflexo de Fatores Estruturais</h2>
+                <p class="mt-2 text-gray-600 max-w-3xl mx-auto">
+                    A criminalidade urbana não surge do vácuo. Ela é a manifestação de problemas estruturais profundos que moldam o ambiente social e criam as condições para o seu florescimento.
+                </p>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200 text-center hover:shadow-xl transition-shadow">
+                    <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-amber-100 mb-4">
+                       <span class="text-2xl">🏙️</span>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2 text-[#2c3e50]">Desigualdade Socioespacial</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed">A segregação urbana relega a população de baixa renda a periferias com infraestrutura precária, serviços públicos deficientes e poucas oportunidades, criando um terreno fértil para a violência.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200 text-center hover:shadow-xl transition-shadow">
+                     <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-amber-100 mb-4">
+                        <span class="text-2xl">🏛️</span>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2 text-[#2c3e50]">Crise das Instituições</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed">A desconfiança no sistema de justiça, a corrupção e a violência policial minam a legitimidade do Estado, levando a um ciclo de violência e retaliação que enfraquece o tecido social.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200 text-center hover:shadow-xl transition-shadow md:col-span-2 lg:col-span-1">
+                     <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-amber-100 mb-4">
+                        <span class="text-2xl">⛓️</span>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2 text-[#2c3e50]">Crime Organizado</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed">Facções criminosas controlam territórios e impõem uma ordem paralela, utilizando a violência como ferramenta de poder e recrutando jovens sem perspectivas para o tráfico de drogas e outras atividades ilegais.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="impacto" class="mb-16 scroll-mt-20">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-[#2c3e50]">O Impacto Desigual da Violência</h2>
+                <p class="mt-2 text-gray-600 max-w-3xl mx-auto">
+                    A violência urbana não afeta a todos de forma igual. Ela se concentra de maneira desproporcional em grupos sociais específicos, acentuando vulnerabilidades e desigualdades. Explore os dados abaixo para entender quem são as maiores vítimas da violência no Brasil, com base nos dados do Atlas da Violência 2025 (IPEA).
+                </p>
+            </div>
+            
+            <div class="flex flex-wrap justify-center gap-2 md:gap-4 mb-8">
+                <button class="filter-btn active py-2 px-4 bg-white border border-gray-300 rounded-full text-sm font-semibold shadow-sm hover:bg-gray-100" data-target="negra">População Negra</button>
+                <button class="filter-btn py-2 px-4 bg-white border border-gray-300 rounded-full text-sm font-semibold shadow-sm hover:bg-gray-100" data-target="jovem">População Jovem</button>
+                <button class="filter-btn py-2 px-4 bg-white border border-gray-300 rounded-full text-sm font-semibold shadow-sm hover:bg-gray-100" data-target="mulheres">Mulheres</button>
+                <button class="filter-btn py-2 px-4 bg-white border border-gray-300 rounded-full text-sm font-semibold shadow-sm hover:bg-gray-100" data-target="lgbt">População LGBTQIAPN+</button>
+                <button class="filter-btn py-2 px-4 bg-white border border-gray-300 rounded-full text-sm font-semibold shadow-sm hover:bg-gray-100" data-target="indigena">População Indígena</button>
+                 <button class="filter-btn py-2 px-4 bg-white border border-gray-300 rounded-full text-sm font-semibold shadow-sm hover:bg-gray-100" data-target="pcd">Pessoas com Deficiência</button>
+                 <button class="filter-btn py-2 px-4 bg-white border border-gray-300 rounded-full text-sm font-semibold shadow-sm hover:bg-gray-100" data-target="idosos">Idosos</button>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                <div id="content-container">
+                    
+                    <div class="content-item" id="content-negra">
+                        <h3 class="text-xl font-bold text-center mb-2 text-[#2c3e50]">População Negra: A Vítima Preferencial</h3>
+                        <p class="text-center text-gray-500 mb-4 text-sm">A desigualdade racial na violência letal persiste e se intensifica no Brasil. Em 2023, uma pessoa negra tinha <strong>2,7 vezes mais chances</strong> de ser vítima de homicídio do que uma pessoa não negra.</p>
+                        <div class="chart-container">
+                            <canvas id="chart-negra"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="content-item hidden" id="content-jovem">
+                        <h3 class="text-xl font-bold text-center mb-2 text-[#2c3e50]">Jovens: Futuros Interrompidos</h3>
+                        <p class="text-center text-gray-500 mb-4 text-sm">A morte violenta é a principal causa de óbito de jovens entre 15 e 29 anos. Em 2023, foram em média <strong>60 jovens assassinados por dia</strong> no país.</p>
+                        <div class="chart-container">
+                            <canvas id="chart-jovem"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="content-item hidden" id="content-mulheres">
+                        <h3 class="text-xl font-bold text-center mb-2 text-[#2c3e50]">Mulheres: Violência Dentro de Casa</h3>
+                        <p class="text-center text-gray-500 mb-4 text-sm">A violência de gênero continua a crescer. Os feminicídios <strong>cresceram 6,1%</strong> em 2022, e as notificações de violência doméstica e intrafamiliar <strong>aumentaram 22,7%</strong> de 2022 para 2023.</p>
+                        <div class="chart-container">
+                             <canvas id="chart-mulheres"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="content-item hidden" id="content-lgbt">
+                        <h3 class="text-xl font-bold text-center mb-2 text-[#2c3e50]">População LGBTQIAPN+: Alvo de Preconceito</h3>
+                        <p class="text-center text-gray-500 mb-4 text-sm">De 2022 para 2023, os registros de violência contra homossexuais e bissexuais <strong>aumentaram 35%</strong>, e contra pessoas trans e travestis, <strong>43%</strong>.</p>
+                        <div class="chart-container">
+                            <canvas id="chart-lgbt"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="content-item hidden" id="content-indigena">
+                        <h3 class="text-xl font-bold text-center mb-2 text-[#2c3e50]">População Indígena: Violência Histórica</h3>
+                        <p class="text-center text-gray-500 mb-4 text-sm">Em 2023, a taxa de suicídio entre indígenas foi <strong>2,4 vezes maior</strong> que a média nacional. A taxa de homicídios também permaneceu superior à da população geral.</p>
+                        <div class="chart-container">
+                            <canvas id="chart-indigena"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="content-item hidden" id="content-pcd">
+                        <h3 class="text-xl font-bold text-center mb-2 text-[#2c3e50]">Pessoas com Deficiência: Vulnerabilidade Oculta</h3>
+                        <p class="text-center text-gray-500 mb-4 text-sm">Pessoas com deficiência intelectual registram a maior taxa de violência não letal (47,8 casos por 10 mil). A violência doméstica corresponde a <strong>56,7%</strong> das notificações.</p>
+                         <div class="chart-container flex items-center justify-center">
+                            <div class="text-center p-8 bg-amber-50 rounded-lg">
+                                <div class="text-5xl font-extrabold text-amber-600">56,7%</div>
+                                <div class="mt-2 font-semibold text-gray-700">dos casos notificados contra PcD são de violência doméstica.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="content-item hidden" id="content-idosos">
+                        <h3 class="text-xl font-bold text-center mb-2 text-[#2c3e50]">Idosos: Violência Silenciosa</h3>
+                        <p class="text-center text-gray-500 mb-4 text-sm">A violência contra a população idosa <strong>cresceu 38%</strong> em 2023. A maioria dos casos ocorre em casa, sendo a negligência a forma mais comum, seguida pela violência psicológica e abuso financeiro.</p>
+                        <div class="chart-container">
+                            <canvas id="chart-idosos"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="desafios" class="scroll-mt-20">
+             <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-[#2c3e50]">Desafios na Gestão da Segurança Municipal</h2>
+                <p class="mt-2 text-gray-600 max-w-3xl mx-auto">
+                    Apesar dos municípios assumirem um papel cada vez mais central na segurança pública, eles enfrentam barreiras institucionais, técnicas e financeiras significativas que dificultam a implementação de políticas eficazes e baseadas em evidências.
+                </p>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200 text-center hover:shadow-xl transition-shadow">
+                    <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-amber-100 mb-4">
+                       <span class="text-2xl">💰</span>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2 text-[#2c3e50]">Recursos Insuficientes</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed">A carência de recursos técnicos e financeiros é uma barreira central. O acesso a fundos, como o FNSP, é dificultado pela falta de capacidade institucional para elaborar projetos alinhados aos critérios de financiamento.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200 text-center hover:shadow-xl transition-shadow">
+                     <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-amber-100 mb-4">
+                        <span class="text-2xl">📊</span>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2 text-[#2c3e50]">Falta de Políticas Baseadas em Evidências</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed">Decisões ainda são muito influenciadas pela pressão social por ações reativas, em vez de abordagens racionais e científicas. A implementação do Policiamento Baseado em Evidências (PBE) exige uma mudança cultural e estrutural.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200 text-center hover:shadow-xl transition-shadow md:col-span-2 lg:col-span-1">
+                     <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-amber-100 mb-4">
+                        <span class="text-2xl">🤝</span>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2 text-[#2c3e50]">Conflitos e Falta de Coordenação</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed">Existem atritos frequentes entre polícias estaduais e guardas municipais sobre suas atribuições. A falta de colaboração e de capacitação de gestores compromete a sustentabilidade das políticas de segurança.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-800 text-white mt-16">
+        <div class="max-w-5xl mx-auto p-8">
+            <h3 class="text-lg font-bold mb-4">Sobre o Relatório</h3>
+            <p class="text-sm text-gray-300 leading-relaxed">
+                Este relatório interativo é uma sistematização dos principais achados da pesquisa sobre o eixo de Segurança e Ordem Pública, com base no documento original. A análise crítica se baseia em fontes confiáveis para apresentar um diagnóstico contextualizado dos problemas urbanos, dos desafios da gestão e das potencialidades de transformação na área de segurança pública no Brasil.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const chartData = {
+                negra: {
+                    type: 'bar',
+                    data: {
+                        labels: ['Pessoas Negras', 'Pessoas Não Negras'],
+                        datasets: [{
+                            label: 'Taxa de Homicídios por 100 mil hab.',
+                            data: [28.9, 10.6],
+                            backgroundColor: ['#D97706', '#FBBF24'],
+                            borderColor: ['#B45309', '#F59E0B'],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: { display: true, text: 'Taxa de Homicídios por Raça/Cor (2023)' },
+                            legend: { display: false }
+                        },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                },
+                jovem: {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Mortes por Homicídio', 'Outras Causas de Morte'],
+                        datasets: [{
+                            data: [34, 66],
+                            backgroundColor: ['#DC2626', '#FDE68A'],
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: { display: true, text: 'Proporção de Mortes de Jovens por Homicídio (2023)' },
+                            tooltip: { callbacks: { label: (context) => `${context.label}: ${context.raw}%` } }
+                        }
+                    }
+                },
+                mulheres: {
+                    type: 'line',
+                    data: {
+                        labels: ['2021', '2022'],
+                        datasets: [{
+                            label: 'Feminicídios',
+                            data: [1354, 1437],
+                            borderColor: '#C2410C',
+                            backgroundColor: '#C2410C',
+                            tension: 0.1,
+                            fill: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: { display: true, text: 'Crescimento de Feminicídios no Brasil (2021-2022)' },
+                            legend: { display: false }
+                        },
+                        scales: { y: { beginAtZero: false } }
+                    }
+                },
+                lgbt: {
+                    type: 'bar',
+                    data: {
+                        labels: ['Violência contra Homossexuais/Bissexuais', 'Violência contra Pessoas Trans/Travestis'],
+                        datasets: [{
+                            label: 'Aumento percentual (2022-2023)',
+                            data: [35, 43],
+                            backgroundColor: ['#9333EA', '#F472B6'],
+                            borderColor: ['#7E22CE', '#EC4899'],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: { display: true, text: 'Aumento nos Registros de Violência (2022-2023)' },
+                            legend: { display: false },
+                            tooltip: { callbacks: { label: (context) => `${context.dataset.label}: ${context.raw}%` } }
+                        },
+                        scales: { y: { beginAtZero: true, ticks: { callback: (value) => value + '%' } } }
+                    }
+                },
+                indigena: {
+                    type: 'bar',
+                    data: {
+                        labels: ['População Indígena', 'Média Nacional'],
+                        datasets: [{
+                            label: 'Taxa de Suicídio por 100 mil hab.',
+                            data: [18.6, 7.8],
+                             backgroundColor: ['#16A34A', '#86EFAC'],
+                            borderColor: ['#15803D', '#4ADE80'],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y',
+                        plugins: {
+                            title: { display: true, text: 'Taxa de Suicídio (2023)' },
+                            legend: { display: false }
+                        },
+                        scales: { x: { beginAtZero: true } }
+                    }
+                },
+                idosos: {
+                    type: 'bar',
+                    data: {
+                        labels: ['Negligência', 'Violência Psicológica', 'Abuso Financeiro', 'Violência Física'],
+                        datasets: [{
+                            label: 'Tipos de Violência Notificada (%)',
+                            data: [45, 30, 15, 10],
+                            backgroundColor: ['#0E7490', '#059669', '#F59E0B', '#DC2626'],
+                            borderColor: ['#155E75', '#047857', '#D97706', '#B91C1C'],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y',
+                        plugins: {
+                            title: { display: true, text: 'Principais Tipos de Violência Contra Idosos (2023)' },
+                            legend: { display: false },
+                            tooltip: { callbacks: { label: (context) => `${context.label}: ${context.raw}%` } }
+                        },
+                        scales: { x: { beginAtZero: true, ticks: { callback: (value) => value + '%' } } }
+                    }
+                }
+            };
+            
+            let charts = {};
+
+            function renderChart(target) {
+                if (charts[target]) {
+                    charts[target].destroy();
+                }
+                const canvas = document.getElementById(`chart-${target}`);
+                if (canvas && chartData[target]) {
+                    const ctx = canvas.getContext('2d');
+                    charts[target] = new Chart(ctx, chartData[target]);
+                }
+            }
+
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const contentItems = document.querySelectorAll('.content-item');
+
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const target = button.dataset.target;
+
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    contentItems.forEach(item => {
+                        if (item.id === `content-${target}`) {
+                            item.classList.remove('hidden');
+                        } else {
+                            item.classList.add('hidden');
+                        }
+                    });
+                    
+                    renderChart(target);
+                });
+            });
+
+            renderChart('negra');
+            
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('section');
+
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (pageYOffset >= sectionTop - 80) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').includes(current)) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+
+
+
